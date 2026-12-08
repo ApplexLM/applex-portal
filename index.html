@@ -311,12 +311,9 @@ img, video, canvas, svg{
 <option value="iPhone 18 Pro">iPhone 18 Pro</option>
 <option value="iPhone 18 Pro Max">iPhone 18 Pro Max</option>
 </select>
-<label>¿Tu equipo tiene deuda de más de 1 mes?</label>
-    <div class="tw"><div class="choice active" data-debt="no">✓ &nbsp; No</div><div class="choice" data-debt="yes">✓ &nbsp; Sí</div></div>
     <label>Número de IMEI</label><input id="imei" inputmode="numeric" maxlength="15" placeholder="Ingresa los 15 dígitos">
     <label>Nombre completo</label><input id="name" placeholder="Tu nombre">
     <label>Número de WhatsApp</label><input id="wa" inputmode="numeric" maxlength="10" placeholder="10 dígitos">
-    <label>Estado</label><select id="state"><option value="">Selecciona tu estado</option><option>Sinaloa</option><option>Sonora</option><option>Chihuahua</option><option>Jalisco</option><option>Ciudad de México</option><option>Nuevo León</option><option>Otro estado</option></select>
     <div class="quote"><small>COTIZACIÓN ESTIMADA</small><div class="price" id="price">$3,200 MXN</div><div class="qrow"><span>Precio del servicio</span><strong id="service">$3,200 MXN</strong></div><div class="notice">La cotización se calcula según el modelo y la información proporcionada. Te confirmaremos los detalles por WhatsApp.</div></div>
     <button class="btn" id="send" type="button" onclick="window.APPLEX_ENVIAR()">ENVIAR SOLICITUD &nbsp; →</button><div class="secure">🔒 Tus datos se utilizan para gestionar tu solicitud.</div>
   </div>
@@ -575,13 +572,12 @@ function selectColor(c,b){
  setRealProduct(model,c);
 }
 function update(){
- const m=$("model").value, total=PRICES[m]+(document.querySelector('[data-debt="yes"].active')?100:0);
+ const m=$("model").value, total=PRICES[m];
  $("price").textContent=money(total); $("service").textContent=money(total);
  $("deposit").textContent=money(total/2); $("balance").textContent=money(total/2);
 }
 function toast(t){const x=$("toast"); if(x){x.textContent=t;x.classList.add("show");setTimeout(()=>x.classList.remove("show"),4000);} else alert(t);}
 $("model").addEventListener("change",update);
-document.querySelectorAll("[data-debt]").forEach(x=>x.addEventListener("click",()=>{document.querySelectorAll("[data-debt]").forEach(y=>y.classList.remove("active"));x.classList.add("active");update();}));
 $("imei").addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,15));
 $("wa").addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,10));
 
@@ -601,14 +597,11 @@ window.APPLEX_ENVIAR = async function(){
     const imei=document.getElementById("imei").value.trim();
     const nombre=document.getElementById("name").value.trim();
     const whatsapp=document.getElementById("wa").value.trim();
-    const estado=document.getElementById("state").value;
-    const deuda=!!document.querySelector('[data-debt="yes"].active');
 
     if(!model) throw new Error("Selecciona el modelo.");
     if(imei.length!==15) throw new Error("El IMEI debe tener 15 dígitos.");
     if(!nombre) throw new Error("Escribe tu nombre.");
     if(whatsapp.length!==10) throw new Error("El WhatsApp debe tener 10 dígitos.");
-    if(!estado) throw new Error("Selecciona tu estado.");
 
     const prices={
       "iPhone 11":800,"iPhone 11 Pro":900,"iPhone 11 Pro Max":1000,"iPhone 12":1100,
@@ -619,12 +612,12 @@ window.APPLEX_ENVIAR = async function(){
       "iPhone 16 Pro":2900,"iPhone 16 Pro Max":3200,"iPhone 17":3100,"iPhone 17 Air":3200,
       "iPhone 17 Pro":3500,"iPhone 17 Pro Max":3800,"iPhone 18 Pro":4300,"iPhone 18 Pro Max":4900
     };
-    const precio=prices[model]+(deuda?100:0);
+    const precio=prices[model];
     const folio="APP-"+new Date().toISOString().slice(2,10).replace(/-/g,"")+"-"+String(Date.now()).slice(-6);
 
     const payload={
       folio,nombre,whatsapp,imei,modelo:model,
-      deuda_mayor_1_mes:deuda,precio,anticipo:Math.round(precio/2),
+      precio,anticipo:Math.round(precio/2),
       estado:"Solicitud recibida"
     };
 
